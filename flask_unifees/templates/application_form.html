@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="uowa-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-3 gap-2">
+    <div>
+      <h5 class="fw-bold m-0" style="color: var(--uowa-navy)">
+        {{ 'استمارة التقديم الرسمية لطلب تخفيض الأقساط (5 خطوات)' if lang == 'ar' else 'Official 5-Step Tuition Discount Application' }}
+      </h5>
+      <div class="small text-muted">
+        {{ student['college_ar'] }} — {{ student['program_name_ar'] }} ({{ student['university_student_id'] }})
+      </div>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm">{{ 'عودة للوحة التحكم' if lang == 'ar' else 'Back' }}</a>
+  </div>
+
+  <!-- 5-Step Switcher -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button type="button" onclick="showFormStep(1)" data-step="1" class="step-btn btn btn-sm btn-uowa-navy">1. معلومات الطالب</button>
+    <button type="button" onclick="showFormStep(2)" data-step="2" class="step-btn btn btn-sm btn-outline-secondary">2. العنوان والأسرة</button>
+    <button type="button" onclick="showFormStep(3)" data-step="3" class="step-btn btn btn-sm btn-outline-secondary">3. طلب التخفيض والأهلية</button>
+    <button type="button" onclick="showFormStep(4)" data-step="4" class="step-btn btn btn-sm btn-outline-secondary">4. المستمسكات المطلوبة</button>
+    <button type="button" onclick="showFormStep(5)" data-step="5" class="step-btn btn btn-sm btn-outline-secondary">5. المراجعة والإرسال</button>
+  </div>
+
+  <form method="post" action="{{ url_for('save_or_submit_application') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    {% if req_row %}<input type="hidden" name="request_id" value="{{ req_row['request_id'] }}" />{% endif %}
+
+    <!-- Step 1 -->
+    <div class="step-panel row g-3" data-step="1">
+      <div class="col-md-6"><label class="form-label small fw-semibold">الاسم القانوني الكامل</label><input type="text" class="form-control form-control-sm bg-light" value="{{ student['full_name'] }}" readonly /></div>
+      <div class="col-md-6"><label class="form-label small fw-semibold">الرقم الجامعي</label><input type="text" class="form-control form-control-sm bg-light mono-num" value="{{ student['university_student_id'] }}" readonly /></div>
+      <div class="col-md-4"><label class="form-label small fw-semibold">الكلية</label><input type="text" class="form-control form-control-sm bg-light" value="{{ student['college_ar'] }}" readonly /></div>
+      <div class="col-md-4"><label class="form-label small fw-semibold">البرنامج الأكاديمي</label><input type="text" class="form-control form-control-sm bg-light" value="{{ student['program_name_ar'] }}" readonly /></div>
+      <div class="col-md-4"><label class="form-label small fw-semibold">الدراسة والمرحلة</label><input type="text" class="form-control form-control-sm bg-light" value="{{ 'صباحي' if student['study_type'] == 'morning' else 'مسائي' }} — المرحلة {{ student['academic_stage'] }}" readonly /></div>
+      <div class="col-12 text-end"><button type="button" onclick="showFormStep(2)" class="btn btn-uowa-navy btn-sm">التالي ←</button></div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-panel row g-3 d-none" data-step="2">
+      <div class="col-md-4"><label class="form-label small fw-semibold">المحافظة</label><input type="text" name="governorate" value="{{ req_row['governorate'] if req_row else 'كربلاء المقدسة' }}" class="form-control form-control-sm" /></div>
+      <div class="col-md-4"><label class="form-label small fw-semibold">المدينة / القضاء</label><input type="text" name="city" value="{{ req_row['city'] if req_row else '' }}" class="form-control form-control-sm" /></div>
+      <div class="col-md-4"><label class="form-label small fw-semibold">الحي السكني</label><input type="text" name="district_neighborhood" value="{{ req_row['district_neighborhood'] if req_row else '' }}" class="form-control form-control-sm" /></div>
+      <div class="col-md-4"><label class="form-label small fw-semibold">اسم ولي الأمر</label><input type="text" name="guardian_name" value="{{ req_row['guardian_name'] if req_row else '' }}" class="form-control form-control-sm" /></div>
+      <div class="col-md-4"><label class="form-label small fw-semibold">هاتف ولي الأمر</label><input type="text" name="guardian_phone" value="{{ req_row['guardian_phone'] if req_row else '' }}" class="form-control form-control-sm mono-num" /></div>
+      <div class="col-md-2"><label class="form-label small fw-semibold">حجم الأسرة</label><input type="number" name="family_size" value="{{ req_row['family_size'] if req_row else 5 }}" class="form-control form-control-sm" /></div>
+      <div class="col-md-2"><label class="form-label small fw-semibold">مصدر الدخل</label><input type="text" name="family_income_source" value="{{ req_row['family_income_source'] if req_row else '' }}" class="form-control form-control-sm" /></div>
+      <div class="col-12 d-flex justify-content-between">
+        <button type="button" onclick="showFormStep(1)" class="btn btn-outline-secondary btn-sm">→ السابق</button>
+        <button type="button" onclick="showFormStep(3)" class="btn btn-uowa-navy btn-sm">التالي ←</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Discount & Smart Eligibility Assistant -->
+    <div class="step-panel row g-3 d-none" data-step="3">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold">فئة التخفيض المطلوبة</label>
+        <select id="app-discount-id" name="discount_id" data-base-tuition="{{ fee['total'] if fee else 0 }}" onchange="updateEligibilityPreview()" class="form-select form-select-sm">
+          {% for d in discounts %}
+            <option value="{{ d['discount_id'] }}"
+                    data-percent="{{ d['discount_percent'] }}"
+                    data-cap="{{ d['max_discount_iqd'] }}"
+                    data-docs="{{ d['required_docs_text'] }}"
+                    data-questions="{{ d['eligibility_questions_text'] }}"
+                    {{ 'selected' if req_row and req_row['discount_id'] == d['discount_id'] else '' }}>
+              {{ d['discount_name'] }} ({{ d['discount_percent'] }}%)
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold">التخفيضات السابقة</label>
+        <input type="text" name="previous_discount_history" value="{{ req_row['previous_discount_history'] if req_row else 'لا يوجد' }}" class="form-control form-control-sm" />
+      </div>
+      <div class="col-12">
+        <label class="form-label small fw-semibold">سبب تقديم الطلب</label>
+        <textarea name="reason_for_application" rows="2" class="form-control form-control-sm">{{ req_row['reason_for_application'] if req_row else '' }}</textarea>
+      </div>
+      <div class="col-12">
+        <label class="form-label small fw-semibold">توضيح إضافي</label>
+        <textarea name="supporting_explanation" rows="2" class="form-control form-control-sm">{{ req_row['supporting_explanation'] if req_row else '' }}</textarea>
+      </div>
+      <div class="col-12">
+        <div class="border rounded p-3 bg-light">
+          <div class="fw-bold small mb-2" style="color: var(--uowa-navy)">مساعد الأهلية الذكي (أسئلة الفئة المختارة)</div>
+          <div class="form-check small mb-1"><input class="form-check-input" type="checkbox" id="app-q1" name="q1" onchange="updateEligibilityPreview()" {{ 'checked' if req_row and req_row['eligibility_q1'] else '' }} /><label id="label-q1" class="form-check-label" for="app-q1">سؤال الأهلية الأول</label></div>
+          <div class="form-check small mb-1"><input class="form-check-input" type="checkbox" id="app-q2" name="q2" onchange="updateEligibilityPreview()" {{ 'checked' if req_row and req_row['eligibility_q2'] else '' }} /><label id="label-q2" class="form-check-label" for="app-q2">سؤال الأهلية الثاني</label></div>
+          <div class="form-check small mb-2"><input class="form-check-input" type="checkbox" id="app-q3" name="q3" onchange="updateEligibilityPreview()" {{ 'checked' if req_row and req_row['eligibility_q3'] else '' }} /><label id="label-q3" class="form-check-label" for="app-q3">سؤال الأهلية الثالث</label></div>
+          <div id="elig-estimate-box" class="small fw-semibold text-primary"></div>
+        </div>
+      </div>
+      <div class="col-12 d-flex justify-content-between">
+        <button type="button" onclick="showFormStep(2)" class="btn btn-outline-secondary btn-sm">→ السابق</button>
+        <button type="button" onclick="showFormStep(4)" class="btn btn-uowa-navy btn-sm">التالي ←</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Required Documents -->
+    <div class="step-panel row g-3 d-none" data-step="4">
+      <div class="col-md-6">
+        <div class="border rounded p-3 bg-light h-100">
+          <div class="fw-bold small mb-2">المستمسكات المطلوبة للفئة المختارة:</div>
+          <ul id="dynamic-docs-list" class="small mb-0"></ul>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold">اسم المستمسك المرفوع</label>
+        <input type="text" name="doc_label" value="مستند رسمي مؤيد للطلب" class="form-control form-control-sm mb-2" />
+        <label class="form-label small fw-semibold">اختيار ملف (PDF / JPG / PNG — بحد أقصى 5MB)</label>
+        <input type="file" name="document_file" accept=".pdf,.jpg,.jpeg,.png" class="form-control form-control-sm mb-2" />
+        <button type="submit" name="action_mode" value="draft" class="btn btn-outline-primary btn-sm">حفظ ورفع الملف الآن</button>
+      </div>
+      {% if docs %}
+      <div class="col-12">
+        <div class="fw-bold small mb-1">المستندات المرفوعة حالياً ({{ docs|length }}):</div>
+        <ul class="list-group list-group-flush small">
+          {% for doc in docs %}
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span>{{ doc['doc_label'] }} — {{ doc['original_filename'] }}</span>
+            <span class="d-flex gap-2">
+              <a href="{{ url_for('download_document', doc_id=doc['doc_id']) }}" class="btn btn-outline-secondary btn-sm py-0 px-2">تنزيل</a>
+              <button formaction="{{ url_for('delete_document', doc_id=doc['doc_id']) }}" formmethod="post" class="btn btn-outline-danger btn-sm py-0 px-2">حذف</button>
+            </span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <div class="col-12 d-flex justify-content-between">
+        <button type="button" onclick="showFormStep(3)" class="btn btn-outline-secondary btn-sm">→ السابق</button>
+        <button type="button" onclick="showFormStep(5)" class="btn btn-uowa-navy btn-sm">التالي ←</button>
+      </div>
+    </div>
+
+    <!-- Step 5: Review & Submit -->
+    <div class="step-panel row g-3 d-none" data-step="5">
+      <div class="col-12">
+        <div class="alert alert-info small mb-2">
+          تُحفظ الاستمارة بأمان ويمكنك طباعة الإيصال الرسمي والاستمارة التلقائية فور الإرسال. هذا الإجراء خاضع لمراجعة وتدقيق اللجان المختصة في الجامعة.
+        </div>
+        <div class="form-check small mb-3">
+          <input class="form-check-input" type="checkbox" name="declaration_accepted" id="decl-acc" {{ 'checked' if req_row and req_row['declaration_accepted'] else '' }} />
+          <label class="form-check-label fw-semibold" for="decl-acc">
+            أقرّ بأن كافة المعلومات والمستمسكات المرفقة صحيحة ودقيقة وأتحمل المسؤولية القانونية في حال ثبوت خلاف ذلك.
+          </label>
+        </div>
+      </div>
+      <div class="col-12 d-flex flex-wrap justify-content-between gap-2">
+        <button type="button" onclick="showFormStep(4)" class="btn btn-outline-secondary btn-sm">→ السابق</button>
+        <div class="d-flex gap-2">
+          <button type="submit" name="action_mode" value="draft" class="btn btn-outline-primary btn-sm">حفظ كمسودة</button>
+          <button type="submit" name="action_mode" value="submit" class="btn btn-success btn-sm fw-semibold">إرسال الطلب رسمياً</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

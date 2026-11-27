@@ -1,0 +1,123 @@
+:root {
+  --uowa-navy: #0f2744;
+  --uowa-navy-hover: #173861;
+  --uowa-canvas: #f8fafc;
+  --uowa-border: #e2e8f0;
+}
+
+body {
+  background-color: var(--uowa-canvas);
+  color: #0f172a;
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+
+.uowa-sidebar {
+  width: 256px;
+  min-height: 100vh;
+  background-color: var(--uowa-navy);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.uowa-sidebar .nav-link {
+  color: #e2e8f0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  padding: 0.6rem 0.9rem;
+}
+
+.uowa-sidebar .nav-link:hover {
+  background-color: var(--uowa-navy-hover);
+  color: #ffffff;
+}
+
+.uowa-sidebar .nav-link.active {
+  background-color: #ffffff;
+  color: var(--uowa-navy);
+}
+
+.bg-uowa-navy {
+  background-color: var(--uowa-navy) !important;
+  color: #ffffff !important;
+}
+
+.btn-uowa-navy {
+  background-color: var(--uowa-navy);
+  border-color: var(--uowa-navy);
+  color: #ffffff;
+}
+
+.btn-uowa-navy:hover {
+  background-color: var(--uowa-navy-hover);
+  border-color: var(--uowa-navy-hover);
+  color: #ffffff;
+}
+
+.uowa-card {
+  background-color: #ffffff;
+  border: 1px solid var(--uowa-border);
+  border-radius: 0.5rem;
+}
+
+.mono-num {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.status-approved,
+.status-applied,
+.status-verified,
+.status-paid,
+.status-resolved {
+  color: #047857;
+  font-weight: 700;
+}
+
+.status-rejected,
+.status-cancelled,
+.status-overdue {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.status-submitted,
+.status-under_review,
+.status-pending_approval,
+.status-needs_documents,
+.status-pending_verification,
+.status-partial,
+.status-waiting,
+.status-in_progress {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.chatbot-fab {
+  position: fixed;
+  bottom: 24px;
+  inset-inline-end: 24px;
+  z-index: 1040;
+}
+
+.chatbot-panel {
+  position: fixed;
+  bottom: 82px;
+  inset-inline-end: 24px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  z-index: 1040;
+  box-shadow: 0 12px 30px rgba(15, 39, 68, 0.22);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background-color: #ffffff;
+  }
+  .uowa-card {
+    border-color: #cbd5e1;
+  }
+}

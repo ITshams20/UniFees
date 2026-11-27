@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4 align-items-start">
+  <div class="col-lg-5">
+    <div class="uowa-card p-4 mb-3">
+      <h5 class="fw-bold mb-1" style="color: var(--uowa-navy)">
+        {{ 'تسجيل الدخول إلى البوابة' if lang == 'ar' else 'Sign In to UniFees Portal' }}
+      </h5>
+      <p class="small text-muted mb-3">
+        {{ 'جامعة وارث الأنبياء (عليه السلام) — نظام التخفيضات والأجور' if lang == 'ar' else 'University of Warith Al-Anbiyaa — Tuition & Discounts' }}
+      </p>
+      <form method="post" action="{{ url_for('login') }}" class="vstack gap-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div>
+          <label class="form-label small fw-semibold">{{ 'اسم المستخدم أو البريد' if lang == 'ar' else 'Username or Email' }}</label>
+          <input id="login-username" type="text" name="username" value="student1" class="form-control form-control-sm" required />
+        </div>
+        <div>
+          <label class="form-label small fw-semibold">{{ 'كلمة المرور' if lang == 'ar' else 'Password' }}</label>
+          <input id="login-password" type="password" name="password" value="Warith@2026" class="form-control form-control-sm" required />
+        </div>
+        <button type="submit" class="btn btn-uowa-navy btn-sm fw-semibold">
+          {{ 'دخول آمن' if lang == 'ar' else 'Sign In' }}
+        </button>
+      </form>
+    </div>
+
+    <div class="uowa-card p-3">
+      <div class="small fw-bold mb-2" style="color: var(--uowa-navy)">
+        {{ 'حسابات تجريبية سريعة (DEMO DATA — كلمة المرور: Warith@2026)' if lang == 'ar' else 'Demo Accounts (DEMO DATA — Password: Warith@2026)' }}
+      </div>
+      <div class="d-flex flex-wrap gap-1">
+        <button type="button" onclick="fillDemoLogin('student1')" class="btn btn-outline-secondary btn-sm">student1</button>
+        <button type="button" onclick="fillDemoLogin('student2')" class="btn btn-outline-secondary btn-sm">student2</button>
+        <button type="button" onclick="fillDemoLogin('registration1')" class="btn btn-outline-secondary btn-sm">registration1</button>
+        <button type="button" onclick="fillDemoLogin('finance1')" class="btn btn-outline-secondary btn-sm">finance1</button>
+        <button type="button" onclick="fillDemoLogin('manager1')" class="btn btn-outline-secondary btn-sm">manager1</button>
+        <button type="button" onclick="fillDemoLogin('support1')" class="btn btn-outline-secondary btn-sm">support1</button>
+        <button type="button" onclick="fillDemoLogin('admin')" class="btn btn-outline-secondary btn-sm">admin</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="uowa-card p-4">
+      <h5 class="fw-bold mb-1" style="color: var(--uowa-navy)">
+        {{ 'إنشاء حساب طالب جديد' if lang == 'ar' else 'Create New Student Account' }}
+      </h5>
+      <p class="small text-muted mb-3">
+        {{ 'تخضع الحسابات الجديدة لمراجعة وتوثيق شعبة التسجيل قبل السماح بالإرسال الرسمي.' if lang == 'ar' else 'New student accounts require Registration verification before final submission.' }}
+      </p>
+      <form method="post" action="{{ url_for('register_student') }}" class="row g-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ 'الاسم الرباعي واللقب' if lang == 'ar' else 'Full Legal Name' }}</label>
+          <input type="text" name="full_name" class="form-control form-control-sm" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ 'الرقم الجامعي' if lang == 'ar' else 'University Student ID' }}</label>
+          <input type="text" name="university_student_id" class="form-control form-control-sm mono-num" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ 'رقم البطاقة الوطنية' if lang == 'ar' else 'National ID' }}</label>
+          <input type="text" name="national_id" class="form-control form-control-sm mono-num" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ 'البريد الإلكتروني' if lang == 'ar' else 'Email' }}</label>
+          <input type="email" name="email" class="form-control form-control-sm" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ 'رقم الهاتف' if lang == 'ar' else 'Phone Number' }}</label>
+          <input type="text" name="phone" class="form-control form-control-sm mono-num" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ 'الكلية (12 كلية)' if lang == 'ar' else 'College (12 Colleges)' }}</label>
+          <select id="reg-college" class="form-select form-select-sm" onchange="filterProgramsByCollege()">
+            {% for c in colleges %}
+              <option value="{{ c['college_id'] }}">{{ c['name_ar'] if lang == 'ar' else c['name_en'] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ 'البرنامج الأكاديمي (30 برنامجاً)' if lang == 'ar' else 'Program (30 Programs)' }}</label>
+          <select id="reg-program" name="program_id" class="form-select form-select-sm" onchange="syncStudyAvailability()" required>
+            {% for p in programs %}
+              <option value="{{ p['program_id'] }}"
+                      data-college="{{ p['college_id'] }}"
+                      data-study="{{ p['study_type_availability'] }}"
+                      data-morning-fee="{{ p['tuition_morning_iqd'] }}"
+                      data-evening-fee="{{ p['tuition_evening_iqd'] }}">
+                {{ p['program_name_ar'] if lang == 'ar' else p['program_name_en'] }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">{{ 'نوع الدراسة' if lang == 'ar' else 'Study Type' }}</label>
+          <select id="reg-study-type" name="study_type" class="form-select form-select-sm" onchange="syncStudyAvailability()">
+            <option value="morning">{{ 'صباحي' if lang == 'ar' else 'Morning' }}</option>
+            <option value="evening">{{ 'مسائي' if lang == 'ar' else 'Evening' }}</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">{{ 'المرحلة' if lang == 'ar' else 'Stage' }}</label>
+          <select name="academic_stage" class="form-select form-select-sm">
+            {% for s in [1,2,3,4,5,6] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ 'العام الدراسي' if lang == 'ar' else 'Academic Year' }}</label>
+          <select name="academic_year_id" class="form-select form-select-sm">
+            {% for y in years %}
+              <option value="{{ y['year_id'] }}">{{ y['label_ar'] if lang == 'ar' else y['label_en'] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ 'القسط السنوي التقديري' if lang == 'ar' else 'Demo Annual Tuition' }}</label>
+          <div id="reg-tuition-hint" class="form-control form-control-sm bg-light mono-num"></div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ 'كلمة المرور' if lang == 'ar' else 'Password' }}</label>
+          <input type="password" name="password" minlength="6" class="form-control form-control-sm" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ 'تأكيد كلمة المرور' if lang == 'ar' else 'Confirm Password' }}</label>
+          <input type="password" name="confirm_password" minlength="6" class="form-control form-control-sm" required />
+        </div>
+        <div class="col-12">
+          <div class="form-check small">
+            <input class="form-check-input" type="checkbox" name="policy_accepted" id="policy-accept" required />
+            <label class="form-check-label" for="policy-accept">
+              {{ 'أتعهد بصحة البيانات الأكاديمية المدخلة والالتزام بضوابط الجامعة.' if lang == 'ar' else 'I confirm my registration details are accurate.' }}
+            </label>
+          </div>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-success btn-sm fw-semibold">
+            {{ 'إنشاء حساب الطالب' if lang == 'ar' else 'Register Student Account' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

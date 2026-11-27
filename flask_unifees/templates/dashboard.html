@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if current_user['role'] == 'student' %}
+  {% if current_user['verification_status'] != 'verified' %}
+  <div class="alert alert-warning small">
+    <strong>{{ 'حسابك قيد التوثيق من شعبة التسجيل:' if lang == 'ar' else 'Account Pending Registration Verification:' }}</strong>
+    {{ 'يمكنك حفظ مسودة الاستمارة الآن، وسيتم تفعيل الإرسال الرسمي فور التوثيق.' if lang == 'ar' else 'You can save drafts now; final submission unlocks upon verification.' }}
+  </div>
+  {% endif %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="uowa-card p-3">
+        <div class="small text-muted">{{ 'الأجور الأصلية' if lang == 'ar' else 'Base Tuition' }}</div>
+        <div class="fs-5 fw-bold mono-num" style="color: var(--uowa-navy)">{{ "{:,}".format(fee['total'] if fee else 0) }} IQD</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="uowa-card p-3">
+        <div class="small text-muted">{{ 'التخفيض المطبّق' if lang == 'ar' else 'Applied Discount' }}</div>
+        <div class="fs-5 fw-bold mono-num text-success">{{ "{:,}".format(fee['discount'] if fee else 0) }} IQD</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="uowa-card p-3">
+        <div class="small text-muted">{{ 'المبلغ المدفوع' if lang == 'ar' else 'Paid Amount' }}</div>
+        <div class="fs-5 fw-bold mono-num text-primary">{{ "{:,}".format(fee['paid_amount'] if fee else 0) }} IQD</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="uowa-card p-3">
+        <div class="small text-muted">{{ 'المبلغ المتبقي' if lang == 'ar' else 'Remaining Balance' }}</div>
+        <div class="fs-5 fw-bold mono-num text-danger">{{ "{:,}".format(fee['remaining'] if fee else 0) }} IQD</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="uowa-card p-3 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="fw-bold m-0">{{ 'جدول الأقساط الدراسية' if lang == 'ar' else 'Tuition Installments' }}</h6>
+      <span class="small text-muted">{{ student['college_ar'] }} — {{ student['program_name_ar'] }} ({{ student['data_classification'] }})</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm small align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>القسط</th><th>الاستحقاق</th><th>المبلغ</th><th>المدفوع</th><th>الحالة</th></tr>
+        </thead>
+        <tbody>
+          {% for i in installments %}
+          <tr>
+            <td class="fw-semibold">{{ i['title_ar'] if lang == 'ar' else i['title_en'] }}</td>
+            <td class="mono-num">{{ i['due_date'] }}</td>
+            <td class="mono-num">{{ "{:,}".format(i['amount_iqd']) }} IQD</td>
+            <td class="mono-num text-success">{{ "{:,}".format(i['paid_iqd']) }} IQD</td>
+            <td><span class="status-{{ i['status'] }}">{{ i['status'] }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="uowa-card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="fw-bold m-0">{{ 'طلبات التخفيض الخاصة بي' if lang == 'ar' else 'My Discount Requests' }}</h6>
+      <a href="{{ url_for('new_application') }}" class="btn btn-uowa-navy btn-sm">{{ '+ طلب تخفيض جديد' if lang == 'ar' else '+ New Discount Request' }}</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm small align-middle mb-0">
+        <thead class="table-light"><tr><th>المرجع</th><th>الفئة</th><th>الحالة</th><th>التخفيض المعتمد</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          {% for r in requests_list %}
+          <tr>
+            <td class="mono-num fw-bold">{{ r['reference_number'] or ('DRAFT #' ~ r['request_id']) }}</td>
+            <td>{{ r['discount_name'] if lang == 'ar' else r['discount_name_en'] }}</td>
+            <td><span class="status-{{ r['status'] }}">{{ r['status'] }}</span></td>
+            <td class="mono-num text-success">{{ "{:,}".format(r['approved_discount_iqd']) }} IQD</td>
+            <td class="d-flex gap-1">
+              {% if r['status'] in ('draft', 'needs_documents') %}
+                <a href="{{ url_for('new_application', request_id=r['request_id']) }}" class="btn btn-outline-warning btn-sm py-0 px-2">إكمال</a>
+              {% endif %}
+              <a href="{{ url_for('application_detail', request_id=r['request_id']) }}" class="btn btn-outline-primary btn-sm py-0 px-2">التفاصيل</a>
+              <a href="{{ url_for('official_form', request_id=r['request_id']) }}" class="btn btn-outline-dark btn-sm py-0 px-2">الاستمارة الرسمية</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+{% else %}
+  <!-- Staff / Manager / Finance / Admin Wireframe KPI Strip -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="btn-group btn-group-sm">
+      <a href="{{ url_for('dashboard', demo='all') }}" class="btn {{ 'btn-uowa-navy' if demo_filter == 'all' else 'btn-outline-secondary' }}">الكل (All)</a>
+      <a href="{{ url_for('dashboard', demo='demo') }}" class="btn {{ 'btn-uowa-navy' if demo_filter == 'demo' else 'btn-outline-secondary' }}">بيانات تجريبية (DEMO)</a>
+      <a href="{{ url_for('dashboard', demo='live') }}" class="btn {{ 'btn-uowa-navy' if demo_filter == 'live' else 'btn-outline-secondary' }}">مسجلة حية (LIVE)</a>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% if current_user['role'] in ['registration', 'finance', 'manager', 'admin'] %}
+        <a href="{{ url_for('export_excel') }}" class="btn btn-success btn-sm fw-semibold">تصدير تقارير Excel (.xlsx)</a>
+      {% endif %}
+      {% if current_user['role'] == 'admin' %}
+        <a href="{{ url_for('download_db_backup') }}" class="btn btn-outline-dark btn-sm">نسخ احتياطي SQLite (.db)</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="uowa-card p-3">
+        <div class="small text-muted">الأجور الكلية (د.ع)</div>
+        <div class="fs-5 fw-bold mono-num" style="color: var(--uowa-navy)">{{ "{:,}".format(finance_totals['total_tuition']) }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="uowa-card p-3">
+        <div class="small text-muted">التخفيضات المطبّقة (د.ع)</div>
+        <div class="fs-5 fw-bold mono-num text-success">{{ "{:,}".format(finance_totals['total_discount']) }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="uowa-card p-3">
+        <div class="small text-muted">المبالغ المدفوعة (د.ع)</div>
+        <div class="fs-5 fw-bold mono-num text-primary">{{ "{:,}".format(finance_totals['total_paid']) }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="uowa-card p-3">
+        <div class="small text-muted">المبالغ المتبقية (د.ع)</div>
+        <div class="fs-5 fw-bold mono-num text-danger">{{ "{:,}".format(finance_totals['total_remaining']) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-3"><div class="uowa-card p-2"><div class="small text-muted">طلبات جديدة</div><div class="fs-5 fw-bold mono-num">{{ stats['new_count'] or 0 }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="uowa-card p-2"><div class="small text-muted">قيد المراجعة</div><div class="fs-5 fw-bold mono-num text-warning">{{ stats['review_count'] or 0 }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="uowa-card p-2"><div class="small text-muted">مقبولة / مطبقة</div><div class="fs-5 fw-bold mono-num text-success">{{ stats['approved_count'] or 0 }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="uowa-card p-2"><div class="small text-muted">مرفوضة</div><div class="fs-5 fw-bold mono-num text-danger">{{ stats['rejected_count'] or 0 }}</div></div></div>
+  </div>
+
+  {% if pending_accounts and current_user['role'] in ['registration', 'manager', 'admin'] %}
+  <div class="uowa-card p-3 mb-4">
+    <h6 class="fw-bold mb-2">حسابات الطلاب بانتظار توثيق شعبة التسجيل ({{ pending_accounts|length }})</h6>
+    <div class="table-responsive">
+      <table class="table table-sm small align-middle mb-0">
+        <thead class="table-light"><tr><th>الرقم الجامعي</th><th>الاسم</th><th>الكلية والبرنامج</th><th>الحالة</th><th>توثيق</th></tr></thead>
+        <tbody>
+          {% for acc in pending_accounts %}
+          <tr>
+            <td class="mono-num fw-bold">{{ acc['university_student_id'] }}</td>
+            <td>{{ acc['full_name_ar'] }}</td>
+            <td>{{ acc['college_ar'] }} — {{ acc['program_name_ar'] }}</td>
+            <td><span class="status-{{ acc['verification_status'] }}">{{ acc['verification_status'] }}</span></td>
+            <td>
+              <form method="post" action="{{ url_for('verify_student_account', user_id=acc['user_id']) }}" class="d-flex gap-1">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button name="verification_status" value="verified" class="btn btn-success btn-sm py-0 px-2">توثيق</button>
+                <button name="verification_status" value="needs_correction" class="btn btn-warning btn-sm py-0 px-2">تصحيح</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="uowa-card p-3 mb-4">
+    <h6 class="fw-bold mb-2">جدول مراجعة طلبات التخفيض</h6>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover small align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>المرجع</th><th>الطالب</th><th>الكلية</th><th>الفئة</th><th>الحالة</th><th>التخفيض المعتمد</th><th>إجراء</th></tr>
+        </thead>
+        <tbody>
+          {% for r in requests_list %}
+          <tr>
+            <td class="mono-num fw-bold">{{ r['reference_number'] }}</td>
+            <td>{{ r['full_name'] }} <span class="text-muted mono-num">({{ r['university_student_id'] }})</span></td>
+            <td>{{ r['college_ar'] }}</td>
+            <td>{{ r['discount_name'] }}</td>
+            <td><span class="status-{{ r['status'] }}">{{ r['status'] }}</span></td>
+            <td class="mono-num text-success">{{ "{:,}".format(r['approved_discount_iqd']) }} IQD</td>
+            <td class="d-flex flex-wrap gap-1">
+              <a href="{{ url_for('application_detail', request_id=r['request_id']) }}" class="btn btn-outline-primary btn-sm py-0 px-2">مراجعة</a>
+              <a href="{{ url_for('official_form', request_id=r['request_id']) }}" class="btn btn-outline-dark btn-sm py-0 px-2">الاستمارة</a>
+              {% if current_user['role'] in ['finance', 'manager', 'admin'] and r['status'] == 'approved' and not r['discount_applied_to_ledger'] %}
+              <form method="post" action="{{ url_for('finance_apply_discount', request_id=r['request_id']) }}" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button type="submit" class="btn btn-uowa-navy btn-sm py-0 px-2">تطبيق على الرصيد</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if current_user['role'] in ['finance', 'manager', 'admin'] %}
+  <div class="uowa-card p-3 mb-4">
+    <h6 class="fw-bold mb-2">إدارة الأقساط وتسجيل الدفعات (الجزئية والكلية)</h6>
+    <div class="table-responsive">
+      <table class="table table-sm small align-middle mb-0">
+        <thead class="table-light"><tr><th>الطالب</th><th>القسط</th><th>المطلوب</th><th>المدفوع</th><th>الحالة</th><th>تسجيل دفعة</th></tr></thead>
+        <tbody>
+          {% for inst in installments %}
+          <tr>
+            <td>{{ inst['full_name'] }} ({{ inst['university_student_id'] }})</td>
+            <td>{{ inst['title_ar'] }}</td>
+            <td class="mono-num">{{ "{:,}".format(inst['amount_iqd']) }}</td>
+            <td class="mono-num text-success">{{ "{:,}".format(inst['paid_iqd']) }}</td>
+            <td><span class="status-{{ inst['status'] }}">{{ inst['status'] }}</span></td>
+            <td>
+              {% if inst['status'] != 'paid' %}
+              <form method="post" action="{{ url_for('pay_installment', installment_id=inst['installment_id']) }}" class="d-flex gap-1">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <input type="number" name="amount" min="1" max="{{ inst['amount_iqd'] - inst['paid_iqd'] }}" value="{{ inst['amount_iqd'] - inst['paid_iqd'] }}" class="form-control form-control-sm mono-num" style="width:120px" />
+                <button type="submit" class="btn btn-success btn-sm py-0 px-2">قبض</button>
+              </form>
+              {% else %}
+                <span class="text-success small">مسدد بالكامل</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if current_user['role'] == 'admin' %}
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="uowa-card p-3">
+        <h6 class="fw-bold mb-2">استيراد وتصدير Excel (.xlsx via openpyxl)</h6>
+        <div class="mb-2">
+          <a href="{{ url_for('download_excel_template') }}" class="btn btn-outline-primary btn-sm">تنزيل قالب Excel للاستيراد</a>
+        </div>
+        <form method="post" action="{{ url_for('import_excel_students') }}" enctype="multipart/form-data" class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="file" name="excel_file" accept=".xlsx" class="form-control form-control-sm" required />
+          <button type="submit" class="btn btn-uowa-navy btn-sm">استيراد</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="uowa-card p-3">
+        <h6 class="fw-bold mb-2">إضافة برنامج أكاديمي جديد</h6>
+        <form method="post" action="{{ url_for('add_program') }}" class="row g-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <div class="col-6">
+            <select name="college_id" class="form-select form-select-sm">
+              {% for c in colleges %}<option value="{{ c['college_id'] }}">{{ c['name_ar'] }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-6"><input type="text" name="program_code" placeholder="رمز التخصص e.g. ENG-05" class="form-control form-control-sm" required /></div>
+          <div class="col-6"><input type="text" name="program_name_ar" placeholder="الاسم بالعربية" class="form-control form-control-sm" required /></div>
+          <div class="col-6"><input type="number" name="tuition_morning_iqd" placeholder="القسط الصباحي IQD" class="form-control form-control-sm" required /></div>
+          <div class="col-12"><button type="submit" class="btn btn-uowa-navy btn-sm">حفظ البرنامج</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+{% endif %}
+
+{% endblock %}

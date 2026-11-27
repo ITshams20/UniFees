@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="uowa-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h5 class="fw-bold m-0" style="color: var(--uowa-navy)">ضوابط وسياسات التخفيض المعتمدة</h5>
+      <div class="small text-muted">تُعرض الفئات والمستمسكات المطلوبة ديناميكياً حسب العام الدراسي المختار.</div>
+    </div>
+    <form method="get" action="{{ url_for('policies_directory') }}" class="d-flex gap-2">
+      <select name="year_id" class="form-select form-select-sm" onchange="this.form.submit()">
+        {% for y in years %}
+          <option value="{{ y['year_id'] }}" {{ 'selected' if y['year_id'] == selected_year else '' }}>{{ y['label_ar'] }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+  <div class="row g-3">
+    {% for d in discounts %}
+    <div class="col-md-6">
+      <div class="border rounded p-3 h-100">
+        <div class="d-flex justify-content-between fw-bold mb-1" style="color: var(--uowa-navy)">
+          <span>{{ d['discount_name'] }}</span>
+          <span class="mono-num text-success">{{ d['discount_percent'] }}%</span>
+        </div>
+        <div class="small text-muted mb-2">{{ d['description'] }}</div>
+        <div class="small"><strong>المستمسكات:</strong> {{ d['required_docs_text'] }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="uowa-card p-4">
+  <h6 class="fw-bold mb-1" style="color: var(--uowa-navy)">دليل الكليات ({{ colleges|length }}) والبرامج الأكاديمية ({{ programs|length }})</h6>
+  <p class="small text-muted mb-3">مبالغ الأقساط السنوية المعروضة تجريبية (DEMO DATA) لحين اعتماد الجدول المالي الرسمي.</p>
+  <div class="table-responsive">
+    <table class="table table-sm small align-middle mb-0">
+      <thead class="table-light"><tr><th>الرمز</th><th>الكلية</th><th>البرنامج</th><th>الدراسة</th><th>القسط الصباحي (تجريبي)</th><th>التصنيف</th></tr></thead>
+      <tbody>
+        {% for p in programs %}
+        <tr>
+          <td class="mono-num fw-bold">{{ p['program_code'] }}</td>
+          <td>{{ p['college_ar'] }}</td>
+          <td class="fw-semibold">{{ p['program_name_ar'] }}</td>
+          <td>{{ 'صباحي + مسائي' if p['study_type_availability'] == 'both' else 'صباحي فقط' }}</td>
+          <td class="mono-num">{{ "{:,}".format(p['tuition_morning_iqd']) }} IQD</td>
+          <td class="text-warning fw-semibold mono-num">{{ p['data_classification'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    {% if current_user['role'] == 'student' %}
+    <div class="uowa-card p-3 mb-3">
+      <h6 class="fw-bold mb-2">فتح تذكرة دعم جديدة</h6>
+      <form method="post" action="{{ url_for('support_inbox') }}" class="vstack gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <select name="department_code" class="form-select form-select-sm">
+          <option value="registration">شعبة التسجيل وشؤون الطلبة</option>
+          <option value="finance">الشعبة المالية والحسابات</option>
+          <option value="student_affairs">شؤون الطلبة والدعم</option>
+        </select>
+        <input type="text" name="subject" placeholder="موضوع التذكرة..." class="form-control form-control-sm" required />
+        <input type="text" name="related_ref" placeholder="الرقم المرجعي للطلب (اختياري)" class="form-control form-control-sm mono-num" />
+        <textarea name="description" rows="2" placeholder="اشرح استفسارك..." class="form-control form-control-sm" required></textarea>
+        <button type="submit" class="btn btn-uowa-navy btn-sm">إرسال التذكرة</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="uowa-card p-3">
+      <h6 class="fw-bold mb-2">التذاكر ({{ tickets|length }})</h6>
+      <div class="list-group list-group-flush small">
+        {% for t in tickets %}
+        <a href="{{ url_for('support_inbox', ticket_id=t['ticket_id']) }}" class="list-group-item list-group-item-action {{ 'active' if active_ticket and active_ticket['ticket_id'] == t['ticket_id'] else '' }}">
+          <div class="fw-bold mono-num">{{ t['ticket_number'] }}</div>
+          <div>{{ t['subject'] }}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    {% if active_ticket %}
+    <div class="uowa-card p-4">
+      <div class="border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
+        <div>
+          <h6 class="fw-bold m-0">{{ active_ticket['subject'] }}</h6>
+          <div class="small text-muted mono-num">{{ active_ticket['ticket_number'] }} — {{ active_ticket['department_code'] }}</div>
+        </div>
+        <span class="status-{{ active_ticket['status'] }} small">{{ active_ticket['status'] }}</span>
+      </div>
+
+      <div class="vstack gap-2 mb-3">
+        {% for m in messages %}
+        <div class="border rounded p-2 small {{ 'bg-warning-subtle border-warning' if m['is_internal_note'] else 'bg-light' }}">
+          <div class="fw-bold mb-1">
+            {{ m['full_name_ar'] }} ({{ m['sender_role'] }})
+            {% if m['is_internal_note'] %}<span class="text-danger">[ملاحظة داخلية خاصة بالموظفين]</span>{% endif %}
+          </div>
+          <div>{{ m['message_text'] }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{{ url_for('reply_ticket', ticket_id=active_ticket['ticket_id']) }}" class="vstack gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <textarea name="message_text" rows="2" placeholder="اكتب ردك هنا..." class="form-control form-control-sm" required></textarea>
+        {% if current_user['role'] != 'student' %}
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="form-check small">
+            <input class="form-check-input" type="checkbox" name="is_internal_note" id="internal-note" />
+            <label class="form-check-label text-danger fw-semibold" for="internal-note">ملاحظة داخلية خاصة بالموظفين (لا تظهر للطالب)</label>
+          </div>
+          <select name="status" class="form-select form-select-sm" style="width:160px">
+            <option value="in_progress">قيد المتابعة</option>
+            <option value="resolved">مكتملة / محلولة</option>
+          </select>
+        </div>
+        {% endif %}
+        <button type="submit" class="btn btn-uowa-navy btn-sm">إرسال الرد</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

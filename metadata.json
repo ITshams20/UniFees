@@ -1,0 +1,6 @@
+{
+  "name": "UniFees — جامعة وارث الأنبياء (عليه السلام)",
+  "description": "النظام الإلكتروني الرسمي لإدارة الأقساط الدراسية ومنح التخفيض والدعم الطلابي لجامعة وارث الأنبياء (عليه السلام)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

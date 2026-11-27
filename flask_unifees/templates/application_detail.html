@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="uowa-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-3 gap-2">
+    <div>
+      <h5 class="fw-bold m-0" style="color: var(--uowa-navy)">
+        تفاصيل طلب التخفيض <span class="mono-num">{{ req_row['reference_number'] or ('#' ~ req_row['request_id']) }}</span>
+      </h5>
+      <div class="small text-muted">{{ req_row['college_ar'] }} — {{ req_row['program_name_ar'] }}</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('official_form', request_id=req_row['request_id']) }}" class="btn btn-uowa-navy btn-sm">فتح الاستمارة الرسمية + رمز التحقق</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm">عودة</a>
+    </div>
+  </div>
+
+  <div class="row g-3 small mb-4">
+    <div class="col-md-4"><strong>الطالب:</strong> {{ req_row['full_name'] }}</div>
+    <div class="col-md-4"><strong>الرقم الجامعي:</strong> <span class="mono-num">{{ req_row['university_student_id'] }}</span></div>
+    <div class="col-md-4"><strong>الحالة:</strong> <span class="status-{{ req_row['status'] }}">{{ req_row['status'] }}</span></div>
+    <div class="col-md-4"><strong>فئة التخفيض:</strong> {{ req_row['discount_name'] }} ({{ req_row['discount_percent'] }}%)</div>
+    <div class="col-md-4"><strong>التقدير الأولي:</strong> <span class="mono-num">{{ "{:,}".format(req_row['estimated_discount_iqd']) }} IQD</span></div>
+    <div class="col-md-4"><strong>التخفيض المعتمد:</strong> <span class="mono-num text-success fw-bold">{{ "{:,}".format(req_row['approved_discount_iqd']) }} IQD</span></div>
+    <div class="col-12"><strong>سبب الطلب:</strong> {{ req_row['reason_for_application'] }}</div>
+  </div>
+
+  <div class="mb-4">
+    <h6 class="fw-bold small">المستمسكات المرفقة ({{ docs|length }})</h6>
+    <ul class="list-group list-group-flush small">
+      {% for doc in docs %}
+      <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+        <span>{{ doc['doc_label'] }} — {{ doc['original_filename'] }}</span>
+        <a href="{{ url_for('download_document', doc_id=doc['doc_id']) }}" class="btn btn-outline-primary btn-sm py-0 px-2">تنزيل المستمسك</a>
+      </li>
+      {% else %}
+      <li class="list-group-item text-muted px-0">لا توجد مستمسكات مرفوعة.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% if current_user['role'] in ['registration', 'manager', 'admin'] and req_row['status'] not in ['draft', 'applied'] %}
+  <div class="border-top pt-3">
+    <h6 class="fw-bold small mb-2">إجراء المراجعة والمصادقة</h6>
+    <form method="post" action="{{ url_for('review_application', request_id=req_row['request_id']) }}" class="row g-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <div class="col-md-4">
+        <select name="status" class="form-select form-select-sm">
+          <option value="under_review">قيد المراجعة</option>
+          <option value="verified">تم التحقق (Verified)</option>
+          <option value="needs_documents">نقص مستمسكات</option>
+          <option value="pending_approval">بانتظار الاعتماد النهائي</option>
+          <option value="approved">موافقة على التخفيض (Approved)</option>
+          <option value="rejected">رفض الطلب</option>
+          <option value="cancelled">إلغاء</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input type="number" name="approved_discount_iqd" value="{{ req_row['approved_discount_iqd'] or req_row['estimated_discount_iqd'] }}" class="form-control form-control-sm mono-num" placeholder="مبلغ التخفيض IQD" />
+      </div>
+      <div class="col-md-5">
+        <input type="text" name="review_note" placeholder="ملاحظة المراجعة أو سبب الرفض..." class="form-control form-control-sm" />
+      </div>
+      <div class="col-12">
+        <button type="submit" class="btn btn-uowa-navy btn-sm">حفظ قرار المراجعة</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

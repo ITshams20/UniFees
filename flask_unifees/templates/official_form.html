@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="uowa-card p-4 mx-auto" style="max-width: 850px;">
+  <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <div class="d-flex gap-2">
+      <button type="button" onclick="window.print()" class="btn btn-uowa-navy btn-sm">طباعة / حفظ كـ PDF (A4)</button>
+      {% if req_row['reference_number'] %}
+        <a href="{{ url_for('verify_public_qr', ref_number=req_row['reference_number']) }}" class="btn btn-outline-success btn-sm">اختبار رابط التحقق العام</a>
+      {% endif %}
+    </div>
+    <a href="{{ url_for('application_detail', request_id=req_row['request_id']) }}" class="btn btn-outline-secondary btn-sm">عودة للطلب</a>
+  </div>
+
+  <div class="bg-uowa-navy p-4 rounded mb-4 d-flex justify-content-between align-items-center">
+    <div>
+      <div class="small text-white-50">جمهورية العراق — وزارة التعليم العالي والبحث العلمي — جامعة وارث الأنبياء (عليه السلام)</div>
+      <h4 class="fw-bold mb-1">استمارة طلب تخفيض الأجور الدراسية الرسمية</h4>
+      <div class="small text-white-50">{{ req_row['year_ar'] }}</div>
+    </div>
+    <div class="text-end">
+      <div class="small text-white-50">الرقم المرجعي</div>
+      <div class="fw-bold mono-num fs-5">{{ req_row['reference_number'] or ('DRAFT-' ~ req_row['request_id']) }}</div>
+    </div>
+  </div>
+
+  <table class="table table-bordered small mb-4">
+    <tbody>
+      <tr><th class="bg-light" style="width:25%">الاسم الكامل</th><td>{{ req_row['full_name'] }}</td><th class="bg-light" style="width:25%">الرقم الجامعي</th><td class="mono-num">{{ req_row['university_student_id'] }}</td></tr>
+      <tr><th class="bg-light">الكلية والقسم</th><td>{{ req_row['college_ar'] }} — {{ req_row['program_name_ar'] }}</td><th class="bg-light">الدراسة والمرحلة</th><td>{{ 'صباحي' if req_row['study_type'] == 'morning' else 'مسائي' }} / المرحلة {{ req_row['academic_stage'] }}</td></tr>
+      <tr><th class="bg-light">فئة التخفيض</th><td>{{ req_row['discount_name'] }} ({{ req_row['discount_percent'] }}%)</td><th class="bg-light">الحالة الحالية</th><td class="fw-bold">{{ req_row['status'] }}</td></tr>
+      <tr><th class="bg-light">القسط الأساسي</th><td class="mono-num">{{ "{:,}".format(req_row['base_tuition'] or 0) }} IQD</td><th class="bg-light">التخفيض المعتمد</th><td class="mono-num fw-bold text-success">{{ "{:,}".format(req_row['approved_discount_iqd']) }} IQD</td></tr>
+      <tr><th class="bg-light">سبب التقديم</th><td colspan="3">{{ req_row['reason_for_application'] }}</td></tr>
+    </tbody>
+  </table>
+
+  <div class="row g-3 small text-center mb-4">
+    <div class="col-3"><div class="border rounded p-3">توقيع الطالب<br/><br/>....................</div></div>
+    <div class="col-3"><div class="border rounded p-3">شعبة التسجيل<br/><br/>....................</div></div>
+    <div class="col-3"><div class="border rounded p-3">لجنة التخفيضات<br/><br/>....................</div></div>
+    <div class="col-3"><div class="border rounded p-3">الشعبة المالية<br/><br/>....................</div></div>
+  </div>
+
+  <div class="border-top pt-3 small">
+    <div class="fw-bold mb-1">سجل إصدارات الاستمارة الرسمية:</div>
+    {% for v in versions %}
+      <div class="mono-num text-muted">V{{ v['version_number'] }} — {{ v['official_form_code'] }} — {{ v['reason'] }} ({{ v['created_at'] }})</div>
+    {% endfor %}
+    {% if current_user['role'] in ['registration', 'manager', 'admin'] %}
+    <form method="post" action="{{ url_for('create_official_version', request_id=req_row['request_id']) }}" class="d-flex gap-2 mt-2 no-print">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="text" name="reason" placeholder="سبب إصدار نسخة رسمية جديدة..." class="form-control form-control-sm" />
+      <button type="submit" class="btn btn-outline-primary btn-sm">إصدار نسخة جديدة</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

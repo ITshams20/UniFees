@@ -1,0 +1,1228 @@
+# UNIFEES – COMPLETE UNIVERSITY TUITION FEES & DISCOUNT MANAGEMENT SYSTEM
+## University of Warith Al-Anbiyaa (Iraq) – Full Development Specification
+
+### CRITICAL INSTRUCTIONS – READ BEFORE CODING
+
+You are upgrading and completing an existing project called UniFees.
+
+Your task is to transform it into a professional, fully functional university tuition fee, discount application, student services, and administrative management system for the University of Warith Al-Anbiyaa.
+
+**DO NOT create a separate application. DO NOT delete existing work. DO NOT remove previously implemented features.**
+
+Preserve all existing:
+- Source code and working functionality.
+- Database records and relationships.
+- Authentication and authorization.
+- User interfaces and pages.
+- Business logic.
+- Existing project architecture.
+- Previously implemented features.
+
+Before making changes:
+1. Inspect the entire existing project.
+2. Inspect all source files and folders.
+3. Inspect the database schema and records.
+4. Identify existing features and their implementation status.
+5. Read the instructor's uploaded technology requirements file completely.
+6. Create a backup before modifying the database or source code.
+7. Prepare a safe migration plan.
+8. Extend the existing application without breaking it.
+
+Do not claim that a feature is complete unless its backend, database operations, frontend, and actual functionality have been implemented and tested.
+
+---
+
+# PART 1 – INSTRUCTOR-APPROVED TECHNOLOGY STACK
+
+I will upload a file containing the programming languages, frameworks, technologies, database systems, and tools approved by our university instructor.
+
+This document is mandatory and is the authoritative technology specification for this project.
+
+Requirements:
+- Read the complete uploaded file before implementation.
+- Extract every required programming language.
+- Extract every required framework and library.
+- Extract the required database technology.
+- Extract development tools and deployment requirements.
+- Follow the instructor-approved technologies.
+- Do not replace the required stack with your preferred technologies.
+- Do not introduce incompatible frameworks or unnecessary languages.
+- Preserve the existing project architecture whenever possible.
+- If the current project conflicts with the instructor's requirements, explain the conflict and propose a compatible migration.
+- Document the technologies used in each module.
+
+Do not perform major migrations until the uploaded file has been inspected.
+
+---
+
+# PART 2 – OFFICIAL UNIVERSITY IDENTITY
+
+The system is for:
+
+**جامعة وارث الأنبياء (عليه السلام)**
+University of Warith Al-Anbiyaa
+
+Create a professional university portal identity.
+
+Requirements:
+- Arabic as the default language.
+- Complete Arabic RTL support.
+- English language support with correct LTR layout.
+- Iraqi Dinar (IQD) currency.
+- Official university name and logo, using an authorized logo asset.
+- Academic year management.
+- Professional university document layouts.
+- Responsive desktop, tablet, and mobile interfaces.
+
+Use an original interface inspired by the structure of official university websites and forms. Do not copy another website's source code or copyrighted design.
+
+Official reference websites:
+- https://uowa.edu.iq/arabic/discount-guidelines
+- https://uowa.edu.iq/faq/
+- https://uowa-new.uowa.edu.iq/arabic/academic-programs
+- https://uowa.edu.iq/arabic/uniguide/
+- https://ur.gov.iq/
+
+Use official university sources for university-specific information.
+
+---
+
+# PART 3 – COMPLETE UNIVERSITY COLLEGES AND DEPARTMENTS
+
+Create a database containing the university's published academic structure for 2026.
+
+Use the following initial list of 12 colleges and 30 academic programs.
+
+## College 1 – College of Medicine
+- Medicine.
+
+## College 2 – College of Dentistry
+- Dentistry.
+
+## College 3 – College of Pharmacy
+- Pharmacy.
+
+## College 4 – College of Engineering
+- Biomedical Engineering.
+- Oil and Gas Engineering.
+- Aircraft Engineering.
+- Civil Engineering.
+
+## College 5 – College of Nursing
+- Nursing.
+
+## College 6 – College of Law and Political Science
+- Law.
+- Political Science.
+
+## College 7 – College of Business and Economics
+- Healthcare Institution Management.
+- Oil and Gas Economics.
+- Accounting.
+- Business Administration.
+
+## College 8 – College of Islamic Sciences
+- Quranic Sciences.
+- Jurisprudence and its Principles.
+- Islamic Financial and Banking Sciences.
+
+## College 9 – College of Media
+- Digital Media.
+- Digital Advertising and Marketing Communication.
+
+## College 10 – College of Science
+- Medical Physics.
+- Forensic Evidence.
+
+## College 11 – College of Modern Technologies
+- Smart Digital Health Technologies.
+- Behavioral Therapy and Autism Technologies.
+- Radiology and Nuclear Medicine Technologies.
+- Air Conditioning and Refrigeration Technologies.
+- Electrical Engineering Technologies.
+- Robotics and Artificial Intelligence Engineering Technologies.
+
+## College 12 – College of Computer Science and Information Technology
+- Artificial Intelligence.
+- Information Technology.
+- Cybersecurity.
+
+Store Arabic and English names for every college and department.
+
+Each academic program must contain:
+- College.
+- Department.
+- Academic program.
+- Study type.
+- Academic duration.
+- Academic year.
+- Active/inactive status.
+- Verified tuition amount, if available.
+- Source URL.
+- Verification date.
+
+Allow authorized administrators to add, edit, activate, deactivate, and manage colleges and departments without changing source code.
+
+Verify the current official academic structure before production. Do not assume every department offers both morning and evening studies.
+
+---
+
+# PART 4 – STUDENT SELF-REGISTRATION AND LOGIN
+
+IMPORTANT: Not every student has an existing university account.
+
+Every student must be able to create an independent UniFees account.
+
+Add a prominent login page option:
+
+**إنشاء حساب طالب جديد**
+
+## Student registration fields
+
+- Full legal name.
+- University student ID.
+- Phone number.
+- Email address, optional when policy permits.
+- Password.
+- Confirm password.
+- College.
+- Department.
+- Academic stage.
+- Study type: morning/evening.
+- Academic year.
+
+## Registration process
+
+1. Student opens UniFees.
+2. Selects Create Student Account.
+3. Enters personal and academic information.
+4. Creates a password.
+5. Accepts the privacy policy.
+6. Submits registration.
+7. System creates a unique UniFees account.
+8. Account enters pending verification if required.
+9. Registration employee checks the student's university information.
+10. Authorized employee verifies the account.
+11. Student receives access to services according to account status.
+
+## Account verification
+
+- Prevent duplicate student IDs.
+- Detect possible duplicate registrations.
+- Verify phone or email if a supported verification service is configured.
+- If SMS/email verification is unavailable, provide employee-assisted verification.
+- Never automatically treat an unverified account as a verified university student.
+- Allow employees to request corrections or additional information.
+- Record verification decisions and their reasons.
+
+Do not require a pre-existing university email or account unless the university officially requires it.
+
+## Student account dashboard
+
+Every student must have a private dashboard containing:
+- Personal profile.
+- Academic information.
+- Edit permitted profile fields.
+- Tuition information.
+- Discount categories.
+- New discount application.
+- Saved application drafts.
+- Uploaded documents.
+- Generated official application forms.
+- Application tracking.
+- Approved discounts.
+- Applied discounts.
+- Payment history.
+- Installments.
+- Remaining balance.
+- Receipts and account statements.
+- Notifications.
+- UniFees Smart Assistant.
+- Internal employee support conversations.
+- Password and security settings.
+
+Students must only access their own records.
+
+Student self-registration must only create Student accounts. It must never allow visitors to create employee or administrator accounts.
+
+Employee and administrator accounts must be created by authorized administrators.
+
+---
+
+# PART 5 – TUITION FEES AND INSTALLMENT MANAGEMENT
+
+Create a complete tuition and financial management system.
+
+Each tuition record must contain:
+- College ID.
+- Department ID.
+- Academic year.
+- Study type.
+- Original annual tuition.
+- Registration fees, if applicable.
+- Installment count.
+- Installment amounts.
+- Due dates.
+- Paid amount.
+- Remaining balance.
+- Official source document or URL.
+- Verification status.
+- Last updated date.
+
+Support:
+- Annual tuition.
+- Semester-based tuition if applicable.
+- Multiple installments.
+- Custom payment schedules.
+- Partial payments.
+- Payment receipts.
+- Late payment status.
+- Remaining balances.
+- Financial statements.
+- Historical financial records.
+
+## Official tuition data
+
+Use official university and Ministry of Higher Education sources.
+
+Never invent official tuition figures.
+
+If a figure cannot be verified:
+- Mark it as Demo Data or Unverified Data.
+- Do not present it as an official tuition amount.
+- Allow authorized administrators to enter the confirmed amount.
+
+Every tuition figure must be associated with its academic year and source.
+
+Clearly distinguish:
+- OFFICIAL DATA.
+- DEMO DATA.
+- UNVERIFIED DATA.
+
+Use precise decimal financial calculations, not floating-point arithmetic.
+
+---
+
+# PART 6 – DISCOUNT CATEGORIES AND POLICY MANAGEMENT
+
+Include configurable discount categories such as:
+- Martyrs' families.
+- Social welfare.
+- Persons with disabilities.
+- Political prisoners.
+- Academic excellence.
+- Children of university employees.
+- Siblings and relatives.
+- Humanitarian and special cases.
+- University scholarships.
+- Other administrator-defined categories.
+
+The system must support different eligibility rules and required documents for each category.
+
+Administrators must be able to configure:
+- Discount name.
+- Arabic and English descriptions.
+- Percentage or fixed amount.
+- Eligibility requirements.
+- Required documents.
+- Study type restrictions.
+- Academic year.
+- Application deadlines.
+- Maximum discount limits.
+- Discount combination rules.
+- Approval authority.
+- Policy source.
+- Policy validity period.
+
+Never hardcode discount rates.
+
+Never assume historical discount percentages are currently valid.
+
+Use the approved policy for the applicable academic year.
+
+Store policy versions so previous applications retain the rules applicable when they were submitted.
+
+---
+
+# PART 7 – OFFICIAL MULTI-STEP STUDENT APPLICATION FORM
+
+Create a professional official-style electronic discount application.
+
+The student fills in information once. The system uses that information to automatically generate the official application document.
+
+## Step 1 – Student Information
+- Full legal name.
+- Student ID.
+- National ID information when required.
+- College.
+- Department.
+- Academic stage.
+- Study type.
+- Academic year.
+- Admission channel.
+- Phone number.
+- Email.
+
+## Step 2 – Address and Family Information
+- Governorate.
+- City.
+- District.
+- Neighborhood.
+- Residence type.
+- Guardian details when relevant.
+- Family information only when required by the selected discount category.
+
+## Step 3 – Discount Request
+- Discount category.
+- Application reason.
+- Previous discount history.
+- Academic-year information.
+- Supporting explanation.
+- Category-specific eligibility questions.
+
+## Step 4 – Required Documents
+
+Display required documents dynamically according to the selected category.
+
+Support:
+- PDF.
+- JPG.
+- JPEG.
+- PNG.
+
+Implement:
+- File type validation.
+- File size validation.
+- Upload progress.
+- Uploaded document list.
+- Document replacement.
+- Document removal before submission.
+- Required document checks.
+- Secure private file storage.
+
+## Step 5 – Review and Submission
+
+- Display the complete application summary.
+- Allow edits before submission.
+- Require a student declaration.
+- Submit the application.
+- Generate a unique application number.
+- Save submission date and time.
+- Generate an application receipt.
+- Display application tracking.
+
+Allow students to save drafts and continue later.
+
+---
+
+# PART 8 – AUTOMATIC OFFICIAL APPLICATION FORM GENERATOR
+
+This is a critical feature.
+
+After the student submits the application, automatically generate a professional university application form.
+
+The form must resemble the structure and organization of official university discount application forms, while using an original design.
+
+## Official form contents
+
+- University logo, if authorized.
+- University Arabic name.
+- University English name.
+- Registration and Student Affairs Department.
+- Document title: استمارة طلب تخفيض الأجور الدراسية.
+- Academic year.
+- Unique application reference.
+- Submission date.
+- Student photograph if required.
+- Full student name.
+- Student ID.
+- College.
+- Department.
+- Academic stage.
+- Study type.
+- Phone number.
+- Address.
+- Discount category.
+- Application reason.
+- Family and guardian details where required.
+- Supporting document checklist.
+- Student declaration.
+- Student signature area.
+- Registration employee verification area.
+- Department manager approval area.
+- Authorized approval area.
+- Finance department section.
+- Official notes.
+- Signature and stamp placeholders.
+
+## Printing layout
+
+- Professional A4 page.
+- Correct Arabic RTL.
+- Suitable Arabic fonts.
+- Correct text alignment.
+- Professional tables and borders.
+- Page numbering.
+- Document reference number.
+- Print date.
+- Multiple pages if needed.
+- No cut-off text or missing fields.
+
+## Automatic generation workflow
+
+1. Student completes the application.
+2. System validates all information.
+3. System saves the application.
+4. System generates the form using stored data.
+5. System includes the application reference number.
+6. System includes the discount category and document checklist.
+7. System adds employee and approval sections.
+8. System securely stores the generated document.
+9. Authorized employees can view, download, and print it.
+
+Do not ask employees to manually re-enter information already supplied by the student.
+
+Preserve the submitted form version.
+
+If an authorized correction occurs after submission, generate a new version and retain the old version in history.
+
+---
+
+# PART 9 – REGISTRATION AND EMPLOYEE MANAGEMENT
+
+Create separate dashboards for each employee role.
+
+## Registration Employee
+
+Employees can:
+- View new student registrations.
+- Verify student accounts.
+- Search students.
+- Search by student ID.
+- Search by application reference.
+- View applications.
+- Verify documents.
+- Request missing documents.
+- Add internal notes.
+- Forward applications for approval.
+- View application history.
+- Download generated forms.
+- Print forms.
+- Export application data.
+
+## Finance Employee
+
+Employees can:
+- View approved discounts awaiting application.
+- Apply authorized discounts.
+- Manage tuition accounts.
+- Manage installments.
+- Record payments.
+- Generate receipts.
+- View balances.
+- Export financial reports.
+
+Finance employees must not approve eligibility unless explicitly authorized.
+
+## Department Manager
+
+Managers can:
+- View department applications.
+- Review employee actions.
+- Approve or reject within their authority.
+- Assign applications.
+- Monitor delays.
+- Review reports.
+
+## System Administrator
+
+Administrators can:
+- Manage accounts and permissions.
+- Manage colleges and departments.
+- Manage academic years.
+- Manage tuition policies.
+- Manage discount policies.
+- Manage required documents.
+- Manage chatbot knowledge.
+- Manage support departments.
+- View audit logs.
+- Manage reports and settings.
+
+---
+
+# PART 10 – APPLICATION RETRIEVAL, PDF, EXCEL AND PRINTING
+
+Registration employees must be able to retrieve student applications easily.
+
+Provide search by:
+- Student name.
+- Student ID.
+- Application number.
+- College.
+- Department.
+- Academic stage.
+- Discount category.
+- Academic year.
+- Application status.
+
+Employee actions:
+- Open application.
+- View student information.
+- View supporting documents.
+- Download official form.
+- Print official form.
+- Download PDF.
+- View previous versions.
+- Filter applications.
+- Select multiple applications.
+- Batch download PDFs.
+- Batch print.
+- Export selected records to Excel.
+
+All sensitive actions must be authorized and logged.
+
+## Excel Export
+
+Implement actual downloadable XLSX files.
+
+Reports must include:
+- All students.
+- Students by college.
+- Students by department.
+- Discount applications.
+- Approved applications.
+- Rejected applications.
+- Pending applications.
+- Applied discounts.
+- Tuition fees.
+- Payments.
+- Installments.
+- Outstanding balances.
+- Employee processing statistics.
+
+Suggested Excel columns:
+- Student ID.
+- Student name.
+- College.
+- Department.
+- Study type.
+- Academic stage.
+- Academic year.
+- Original tuition.
+- Discount category.
+- Discount percentage.
+- Discount amount.
+- Net tuition.
+- Amount paid.
+- Remaining balance.
+- Application status.
+- Submission date.
+
+Use Arabic column headings where appropriate.
+
+## Excel Import
+
+Allow authorized administrators to import student records from an approved Excel template.
+
+Validate:
+- Required columns.
+- Unique student IDs.
+- College references.
+- Department references.
+- Academic year.
+- Data types.
+- Financial values.
+- Duplicate rows.
+
+Provide:
+- Preview before import.
+- Row-level error reports.
+- Confirmation before saving.
+- Import history.
+
+Never overwrite existing financial records without explicit authorization and confirmation.
+
+## PDF and Printing
+
+Support:
+- Individual official application PDFs.
+- Batch application PDFs.
+- Account statements.
+- Tuition receipts.
+- Discount approval decisions.
+- Department reports.
+- Financial reports.
+
+Use A4 layouts, Arabic typography, page numbers, document reference numbers, signatures, and print dates.
+
+QR verification must reveal only minimal non-sensitive verification information.
+
+---
+
+# PART 11 – ADVANCED UNIFEES SMART ASSISTANT
+
+Develop a powerful university chatbot named:
+
+**UniFees Smart Assistant**
+
+The chatbot must be an integrated part of the application, not a separate external website.
+
+## Chatbot interface
+
+Create:
+- Modern floating chatbot button.
+- Professional chat window.
+- Arabic Iraqi-friendly responses.
+- Formal Arabic support.
+- English support.
+- Conversation history.
+- Suggested questions.
+- Quick action buttons.
+- Typing indicator.
+- Message timestamps.
+- Unread message indicators.
+- File attachments where permitted.
+- Clear human support handoff.
+
+## University knowledge base
+
+The chatbot must understand and answer questions about:
+- All university colleges.
+- All published academic departments.
+- Academic programs.
+- Tuition fees.
+- Installments.
+- Discount categories.
+- Eligibility requirements.
+- Required documents.
+- Application procedures.
+- Application tracking.
+- Application rejection reasons.
+- Financial balances.
+- Payment receipts.
+- Academic-year policies.
+- Registration.
+- Student Affairs.
+- Finance.
+- Technical support.
+- University services.
+- Frequently asked questions.
+
+## Knowledge management
+
+Administrators can:
+- Add articles.
+- Edit articles.
+- Delete or retire outdated articles.
+- Upload PDF and Word documents.
+- Add official website links.
+- Assign articles to departments.
+- Set publication and expiry dates.
+- Mark content verified or awaiting verification.
+- Manage academic-year versions.
+
+## Intelligent conversation
+
+The chatbot must recognize intents such as:
+- Asking about a discount.
+- Asking about required documents.
+- Asking about tuition.
+- Asking about installments.
+- Asking about remaining balance.
+- Starting an application.
+- Tracking an application.
+- Asking why an application was rejected.
+- Requesting a human employee.
+- Reporting a technical problem.
+
+## Personalized student assistance
+
+After authentication, the chatbot may access only the authenticated student's authorized data.
+
+Examples:
+- What is my remaining balance?
+- What is my application status?
+- Which documents are missing?
+- How much discount was approved?
+- Has my discount been applied?
+- When is my next installment?
+- How do I download my application?
+
+Never reveal another student's personal or financial information.
+
+## Chatbot reliability
+
+The assistant must:
+- Retrieve answers from approved university knowledge.
+- Provide policy references or source links.
+- Identify the applicable academic year.
+- Never invent tuition amounts.
+- Never invent discount rates.
+- Explain uncertainty.
+- Escalate questions requiring official decisions.
+- Never approve or reject student applications.
+- Never modify financial records.
+- Never promise an unapproved discount.
+
+Implement a rule-based FAQ fallback.
+
+The core system must continue operating without an external paid AI API.
+
+---
+
+# PART 12 – HUMAN EMPLOYEE HANDOFF AND INTERNAL MESSAGING
+
+This is a major system feature.
+
+Students must be able to communicate with university employees directly through UniFees.
+
+They must not need employees' personal WhatsApp, Telegram, Facebook, or phone accounts.
+
+## Student interface
+
+Add:
+- Button: التحدث مع موظف.
+- Start a support conversation.
+- Select support department.
+- Describe the issue.
+- Attach documents when appropriate.
+- View waiting status.
+- View assigned employee.
+- Receive replies.
+- View conversation history.
+- Close a conversation.
+- Rate the support service.
+
+## Support departments
+
+- Registration and Student Affairs.
+- Finance.
+- College Administration.
+- Technical Support.
+- General University Support.
+
+## Employee interface
+
+Employees can:
+- Open a department inbox.
+- View new conversations.
+- Accept or assign tickets.
+- Reply to students.
+- View authorized student information.
+- View related application numbers.
+- Transfer conversations.
+- Add private internal notes.
+- Mark conversations resolved.
+- Reopen conversations.
+
+## Handoff logic
+
+1. Student starts with chatbot.
+2. Chatbot attempts to answer.
+3. Student requests an employee or chatbot cannot answer reliably.
+4. System creates a support ticket.
+5. Conversation history is attached.
+6. Ticket is routed to the correct department.
+7. Employee receives notification.
+8. Employee accepts and replies.
+9. Student receives the response inside UniFees.
+10. Conversation history is preserved.
+
+Add statuses:
+- Waiting.
+- Assigned.
+- In Progress.
+- Resolved.
+- Closed.
+
+Add:
+- Priority levels.
+- Response-time tracking.
+- Unread indicators.
+- Conversation search.
+- Employee workload statistics.
+- Department statistics.
+- Support quality ratings.
+
+Private internal notes must never be visible to students.
+
+---
+
+# PART 13 – ELIGIBILITY ASSISTANT AND SMART DOCUMENT VALIDATION
+
+Create an eligibility guidance engine.
+
+It should:
+- Ask questions according to discount category.
+- Check required documents.
+- Check application deadlines.
+- Identify missing information.
+- Detect possible duplicate applications.
+- Identify possible eligibility conflicts.
+- Estimate a possible discount using configured policy data.
+
+This is preliminary guidance only.
+
+Only authorized university employees can make official decisions.
+
+Implement document checks for:
+- Allowed file types.
+- File size.
+- Missing pages where detectable.
+- Duplicate uploads.
+- Required document presence.
+- File security validation.
+
+OCR may be added if compatible with the approved technology stack.
+
+Human verification remains mandatory for official documents.
+
+---
+
+# PART 14 – NOTIFICATIONS
+
+Create a unified notification center.
+
+Notify students about:
+- Successful registration.
+- Account verification.
+- Application submission.
+- Application receipt.
+- Missing documents.
+- Application forwarding.
+- Approval.
+- Rejection and reason.
+- Discount application to tuition.
+- Payment records.
+- Installment reminders.
+- Employee support replies.
+- Ticket status changes.
+
+Provide in-app notifications.
+
+Optional official email or SMS notifications may be added if the university has approved services and credentials.
+
+Do not require paid notification services for core functionality.
+
+---
+
+# PART 15 – FINANCIAL CALCULATIONS AND AUDIT HISTORY
+
+Use:
+
+Discount Amount = Original Tuition × Discount Percentage / 100
+
+Net Tuition = Original Tuition − Discount Amount
+
+Remaining Balance = Net Tuition − Total Payments
+
+Distinguish application statuses:
+- Draft.
+- Submitted.
+- Under Review.
+- More Documents Required.
+- Verified.
+- Pending Approval.
+- Approved.
+- Rejected.
+- Applied.
+- Cancelled.
+
+Important:
+Approved does not mean Applied.
+
+Only authorized finance employees can apply approved discounts to the financial account.
+
+Preserve:
+- Original tuition.
+- Approved discount.
+- Applied discount.
+- Payment history.
+- Financial adjustments.
+- Receipts.
+- Historical balances.
+
+Prevent:
+- Negative balances.
+- Duplicate discount applications.
+- Unauthorized financial modifications.
+- Deletion of historical payments.
+
+Use database transactions for financial operations.
+
+Keep a complete audit trail of important actions.
+
+---
+
+# PART 16 – DEMONSTRATION DATABASE AND SAMPLE DATA
+
+Create a database seeding system.
+
+Generate at least 30 fictional demonstration students: one for each of the 30 published academic programs.
+
+Every record must be marked clearly as DEMO DATA.
+
+Do not use real student personal information.
+
+Create different:
+- Student names.
+- Student IDs.
+- Colleges.
+- Departments.
+- Academic stages.
+- Study types where applicable.
+- Academic years.
+- Tuition values.
+- Discount categories.
+- Discount percentages.
+- Payment histories.
+- Remaining balances.
+- Application statuses.
+
+Include different examples:
+
+1. Student with sibling discount.
+2. Student with university employee relative discount.
+3. Student with martyrs' family discount.
+4. Student with social welfare discount.
+5. Student with disability-related discount.
+6. Student with academic excellence discount.
+7. Student with humanitarian application.
+8. Student without a discount.
+9. Student with pending application.
+10. Student with approved but unapplied discount.
+11. Student with applied discount.
+12. Student with rejected application.
+13. Student with missing documents.
+14. Student with installments and partial payments.
+
+Demo discount rates and tuition values must be illustrative, not official.
+
+Create:
+- Database seed command.
+- Demo initialization procedure.
+- Test accounts for each role.
+- Separate production and demonstration data.
+
+Prevent demo data from being mixed with real student records in production.
+
+---
+
+# PART 17 – DASHBOARDS AND ANALYTICS
+
+## Student Dashboard
+- Personal information.
+- Academic information.
+- Tuition before discount.
+- Approved discount.
+- Applied discount.
+- Net tuition.
+- Amount paid.
+- Remaining balance.
+- Next installment.
+- Application status.
+- Recent notifications.
+- Open support conversations.
+
+## Registration Dashboard
+- New student registrations.
+- Accounts awaiting verification.
+- New applications.
+- Applications awaiting verification.
+- Missing documents.
+- Pending approvals.
+- Open support conversations.
+- Processing-time statistics.
+
+## Finance Dashboard
+- Approved discounts awaiting application.
+- Applied discounts.
+- Tuition accounts.
+- Payments.
+- Installments.
+- Receipts.
+- Outstanding balances.
+- Financial reports.
+
+## Administrator Dashboard
+- Total students.
+- Students by college.
+- Students by department.
+- Total applications.
+- Approved applications.
+- Rejected applications.
+- Pending applications.
+- Discounts by category.
+- Total approved discount value.
+- Total applied discount value.
+- Payments.
+- Outstanding balances.
+- Employee workload.
+- Average processing time.
+- Support tickets.
+- Chatbot escalation rate.
+
+Use professional charts with academic-year and date filters.
+
+Support Excel and PDF reporting.
+
+---
+
+# PART 18 – SECURITY AND PRIVACY
+
+Implement:
+- Secure password hashing.
+- Role-based access control.
+- Backend permission enforcement.
+- Student data isolation.
+- Private document storage.
+- Secure file validation.
+- CSRF protection.
+- Input validation.
+- SQL injection prevention.
+- Secure sessions.
+- Login rate limiting.
+- Password reset.
+- Account activity logs.
+- Audit logs.
+- Safe error messages.
+- Database backups.
+- Controlled backup restoration.
+
+Only authorized employees can view sensitive student information.
+
+Students must only access their own applications, payments, files, and support conversations.
+
+Never expose internal employee notes.
+
+Never allow students to create employee or administrator accounts.
+
+---
+
+# PART 19 – DATABASE STRUCTURE
+
+Create or extend relational database models for:
+
+- Users.
+- Students.
+- Employees.
+- Roles.
+- Colleges.
+- Departments.
+- AcademicPrograms.
+- AcademicYears.
+- TuitionFees.
+- Installments.
+- Payments.
+- DiscountCategories.
+- DiscountPolicies.
+- DiscountPolicyVersions.
+- DiscountRequests.
+- ApplicationDocuments.
+- ApplicationVersions.
+- DocumentRequirements.
+- ApprovalSteps.
+- RequestHistory.
+- Notifications.
+- SupportDepartments.
+- SupportTickets.
+- SupportMessages.
+- SupportAssignments.
+- ChatbotKnowledge.
+- ChatbotFeedback.
+- AuditLogs.
+- EmployeeActivityLogs.
+
+Use:
+- Primary keys.
+- Foreign keys.
+- Appropriate indexes.
+- Unique constraints.
+- Timestamps.
+- Data validation.
+- Database migrations.
+- Transactions.
+
+Do not create duplicate tables if equivalent existing models already exist. Extend existing models safely.
+
+---
+
+# PART 20 – TESTING AND ACCEPTANCE REQUIREMENTS
+
+The project is not complete until these tests pass:
+
+1. Existing project features still work.
+2. Instructor-approved technologies are followed.
+3. All 12 colleges are represented.
+4. All 30 published academic programs are represented.
+5. Each program has at least one synthetic demo student.
+6. Student self-registration works.
+7. Duplicate student IDs are prevented.
+8. Employee verification works.
+9. Students can log in and access their own dashboards.
+10. Students can complete discount applications.
+11. Dynamic required-document validation works.
+12. Application drafts can be saved.
+13. Official forms are generated automatically.
+14. Generated forms have correct Arabic RTL formatting.
+15. Registration employees can retrieve applications.
+16. Employees can download and print forms.
+17. PDF generation works.
+18. Excel exports work.
+19. Excel imports validate data.
+20. Tuition calculations work.
+21. Discount calculations work.
+22. Payments and installments work.
+23. Approved discounts can be applied by authorized finance employees.
+24. The chatbot answers using approved university knowledge.
+25. The chatbot supports Arabic and English.
+26. The chatbot can transfer conversations to employees.
+27. Employees can reply inside UniFees.
+28. Notifications work.
+29. Privacy restrictions are enforced.
+30. Demo data is separated from production data.
+31. Reports and dashboards work.
+32. All displayed buttons and actions perform real operations.
+
+---
+
+# PART 21 – FINAL DELIVERY
+
+Deliver the completed and integrated UniFees system.
+
+Provide:
+- Updated source code.
+- Updated database models.
+- Safe database migrations.
+- Demo data seeding.
+- Test accounts for every role.
+- Setup instructions.
+- Run instructions.
+- Technology stack documentation.
+- Database relationship documentation.
+- Testing report.
+- List of completed features.
+- List of unverified official data.
+- List of features requiring university credentials or external services.
+
+Work incrementally:
+1. Inspect and back up.
+2. Read instructor technology document.
+3. Plan compatible architecture.
+4. Implement database and student registration.
+5. Implement university data and tuition policies.
+6. Implement student application forms.
+7. Implement automatic official form generation.
+8. Implement employee dashboards.
+9. Implement PDF, Excel, and printing.
+10. Implement chatbot knowledge base.
+11. Implement human employee handoff.
+12. Implement notifications and analytics.
+13. Test all existing and new features.
+14. Provide a complete working application.
+
+Do not stop after producing a design or static prototype.
+
+Every feature must be connected to its real database, backend, and frontend.
+
+**FINAL PRIORITY: Preserve all previous work, follow the instructor's uploaded technology requirements, and build a fully functional university system rather than a visual demo.**
